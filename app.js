@@ -15,8 +15,8 @@ function bookCard(book) {
     : escapeHtml(book.title.slice(0, 1).toUpperCase());
 
   return `
-  <a href="book-detail.html?book=${escapeHtml(book.id)}" class="book-card-link">
     <article class="book-card" data-book-id="${escapeHtml(book.id)}">
+      <a href="book-detail.html?book=${escapeHtml(book.id)}" class="book-card-link">
       <div class="book-cover ${book.cover_image_url ? 'has-image' : ''}" style="--cover:${shelf?.color || '#334155'}">
         ${cover}
       </div>
@@ -28,9 +28,10 @@ function bookCard(book) {
           <small>${escapeHtml(shelf?.name || '')}</small>
         </div>
       </div>
+      </a>
 
       <div class="book-actions" aria-hidden="false">
-        <button class="action-button edit" type="button" data-edit-book data-book-id="${escapeHtml(book.id)}" aria-label="Modifier ${escapeHtml(book.title)}" onclick="event.preventDefault(); event.stopPropagation();">
+        <button class="action-button edit" type="button" data-edit-book data-book-id="${escapeHtml(book.id)}" aria-label="Modifier ${escapeHtml(book.title)}">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
             <title>Modifier</title>
             <path d="M3 21v-3.6L16.6 3.8a1 1 0 0 1 1.4 0l1.2 1.2a1 1 0 0 1 0 1.4L5.6 21H3z" fill="currentColor"/>
@@ -38,7 +39,7 @@ function bookCard(book) {
           </svg>
         </button>
 
-        <button class="action-button delete" type="button" data-delete-book data-book-id="${escapeHtml(book.id)}" aria-label="Supprimer ${escapeHtml(book.title)}" onclick="event.preventDefault(); event.stopPropagation();">
+        <button class="action-button delete" type="button" data-delete-book data-book-id="${escapeHtml(book.id)}" aria-label="Supprimer ${escapeHtml(book.title)}">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
             <title>Supprimer</title>
             <path d="M6 6 L18 18 M6 18 L18 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
@@ -46,7 +47,34 @@ function bookCard(book) {
         </button>
       </div>
     </article>
-  </a>`;
+  `;
+}
+
+function bindBookActions(container, onDelete) {
+  container.addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-edit-book], [data-delete-book]');
+    if (!button || !container.contains(button)) return;
+    event.preventDefault();
+    event.stopPropagation();
+
+    const bookId = button.dataset.bookId;
+    const book = library.books.find((item) => String(item.id) === String(bookId));
+    if (!book) return;
+
+    if (button.hasAttribute('data-edit-book')) {
+      window.location.href = `add.html?edit=${encodeURIComponent(bookId)}`;
+      return;
+    }
+
+    if (!confirm(`Supprimer le livre « ${book.title} » ?`)) return;
+    try {
+      await deleteBook(supabase, book.id);
+      library.books = library.books.filter((item) => String(item.id) !== String(book.id));
+      onDelete();
+    } catch (error) {
+      persistError(error);
+    }
+  });
 }
 
 function renderNav() {
@@ -86,6 +114,7 @@ function renderSearch() {
     if (count) count.textContent = books.length ? `${books.length} livre(s)` : '';
   };
 
+  bindBookActions(results, render);
   input.addEventListener('input', render);
   statusFilter?.addEventListener('change', render);
   render();
@@ -207,49 +236,36 @@ function renderShelves() {
   const booksPanel = $('#shelf-books');
   if (!shelfList || !booksPanel) return;
 
-  const render = (shelfId = 'all') => {
+  let selectedShelf = 'all';
+  const render = () => {
+    const shelfId = selectedShelf;
     const books = shelfId === 'all' ? library.books : library.books.filter((book) => book.shelf_id === shelfId);
     $('#shelf-title').textContent = shelfId === 'all' ? 'Tous les livres' : (library.shelves.find((s) => String(s.id) === String(shelfId))?.name || 'Étagère');
     $('#shelf-subtitle').textContent = shelfId === 'all' ? '' : `${books.length} livre(s)`;
     booksPanel.innerHTML = books.map((book) => bookCard(book)).join('') || '<p class="muted">Aucun livre sur cette étagère.</p>';
   };
 
-  shelfList.innerHTML =
-    `<button class="shelf-item selected" data-shelf="all"><span>Toute la bibliothèque</span><b>${library.books.length}</b></button>` +
-    library.shelves.map((shelf) => `<button class="shelf-item" data-shelf="${shelf.id}"><span>${escapeHtml(shelf.name)}</span><b>${library.books.filter((b) => b.shelf_id === shelf.id).length}</b></button>`).join('');
+  const renderShelfList = () => {
+    shelfList.innerHTML =
+      `<button class="shelf-item${selectedShelf === 'all' ? ' selected' : ''}" data-shelf="all"><span>Toute la bibliothèque</span><b>${library.books.length}</b></button>` +
+      library.shelves.map((shelf) => `<button class="shelf-item${String(selectedShelf) === String(shelf.id) ? ' selected' : ''}" data-shelf="${escapeHtml(shelf.id)}"><span>${escapeHtml(shelf.name)}</span><b>${library.books.filter((book) => String(book.shelf_id) === String(shelf.id)).length}</b></button>`).join('');
+  };
 
   shelfList.addEventListener('click', (event) => {
     const item = event.target.closest('[data-shelf]');
-    if (item) render(item.dataset.shelf);
-  });
-
-  booksPanel.addEventListener('click', async (event) => {
-    const editBtn = event.target.closest('[data-edit-book]');
-    if (editBtn) {
-      const bookId = editBtn.dataset.bookId;
-      const book = library.books.find((b) => String(b.id) === String(bookId));
-      if (!book) return;
-      window.location.href = `add.html?edit=${encodeURIComponent(bookId)}`;
-      return;
-    }
-
-    const deleteBtn = event.target.closest('[data-delete-book]');
-    if (deleteBtn) {
-      const bookId = deleteBtn.dataset.bookId;
-      const book = library.books.find((b) => String(b.id) === String(bookId));
-      if (!book) return;
-      if (!confirm(`Supprimer le livre « ${book.title} » ?`)) return;
-      try {
-        await deleteBook(supabase, book.id);
-        library.books = library.books.filter((b) => b.id !== book.id);
-        renderShelves();
-      } catch (error) {
-        persistError(error);
-      }
-      return;
+    if (item) {
+      selectedShelf = item.dataset.shelf;
+      renderShelfList();
+      render();
     }
   });
 
+  bindBookActions(booksPanel, () => {
+    renderShelfList();
+    render();
+  });
+
+  renderShelfList();
   render();
 }
 
