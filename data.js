@@ -6,7 +6,7 @@ const shelfColors = [
 ];
 
 const COVER_BUCKET = 'book-covers';
-const MAX_COVER_SIZE = 5 * 1024 * 1024;
+const MAX_COVER_SIZE = 10 * 1024 * 1024;
 const COVER_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 let user;
 
@@ -61,7 +61,7 @@ export async function deleteShelf(supabase, id) {
 export async function uploadBookCover(supabase, file) {
   if (!file || !file.size) return null;
   if (!COVER_TYPES.has(file.type)) throw new Error('Format non autorisé. Utilisez une image JPEG, PNG ou WebP.');
-  if (file.size > MAX_COVER_SIZE) throw new Error('Image trop volumineuse. La taille maximale est de 5 Mo.');
+  if (file.size > MAX_COVER_SIZE) throw new Error('Image trop volumineuse. La taille maximale est de 10 Mo.');
 
   const extension = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
   const path = `${user.id}/${crypto.randomUUID()}.${extension}`;
