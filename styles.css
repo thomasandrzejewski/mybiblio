@@ -45,10 +45,10 @@ button { cursor: pointer; }
 .book-cover { width: 100%; aspect-ratio: 1; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--cover, #334155), rgba(255,255,255,.2)); color: #f7faf8; }
 .book-cover.no-image { background: #fff; }
 .book-cover img { width: 100%; height: 100%; object-fit: cover; }
-.book-info { padding: 12px 14px; display: flex; flex-direction: column; justify-content: flex-start; }
+.book-info { padding: 12px 14px 16px; display: flex; flex-direction: column; justify-content: flex-start; }
 .book-info h3 { margin: 0 0 8px 0; font-size: 0.95rem; font-weight: 700; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .book-info h3:hover { white-space: normal; overflow: visible; }
-.book-info p.muted { margin: 0; font-size: 0.8rem; color: var(--muted); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.book-info p.muted { margin: 0; font-size: 0.8rem; color: var(--muted); line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .book-info .meta { display: none; }
 .book-meta, .meta { margin-top: 8px; color: var(--muted); font-size: .85rem; flex: 1; }
 .book-tags, .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
