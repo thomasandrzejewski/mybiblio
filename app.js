@@ -12,12 +12,12 @@ function bookCard(book) {
   const shelf = library.shelves.find((item) => item.id === book.shelf_id);
   const cover = book.cover_image_url
     ? `<img src="${escapeHtml(book.cover_image_url)}" alt="Couverture de ${escapeHtml(book.title)}" loading="lazy">`
-    : escapeHtml(book.title.slice(0, 1).toUpperCase());
+    : '<img src="cover-placeholder.svg" alt="Aucune couverture disponible" loading="lazy">';
 
   return `
     <article class="book-card" data-book-id="${escapeHtml(book.id)}">
       <a href="book-detail.html?book=${escapeHtml(book.id)}" class="book-card-link">
-      <div class="book-cover ${book.cover_image_url ? 'has-image' : ''}" style="--cover:${shelf?.color || '#334155'}">
+      <div class="book-cover ${book.cover_image_url ? 'has-image' : 'no-image'}" style="--cover:${shelf?.color || '#334155'}">
         ${cover}
       </div>
       <div class="book-info">
