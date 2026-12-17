@@ -10,6 +10,15 @@ const MAX_COVER_SIZE = 10 * 1024 * 1024;
 const COVER_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 let user;
 
+export function sortBooksByTitle(books = []) {
+  return [...books].sort((a, b) =>
+    String(a.title || '').localeCompare(String(b.title || ''), 'fr', {
+      sensitivity: 'base',
+      numeric: true,
+    })
+  );
+}
+
 function nextShelfColor(existingShelves = []) {
   const existingColors = new Set(existingShelves.map((shelf) => shelf.color?.toLowerCase()).filter(Boolean));
   const availableColors = shelfColors.filter((color) => !existingColors.has(color.toLowerCase()));
@@ -34,7 +43,7 @@ export async function loadLibrary(supabase, currentUser) {
   ]);
   if (shelvesError) throw shelvesError;
   if (booksError) throw booksError;
-  return { shelves: shelves || [], books: books || [] };
+  return { shelves: shelves || [], books: sortBooksByTitle(books || []) };
 }
 
 export async function createShelf(supabase, name, existingShelves = []) {

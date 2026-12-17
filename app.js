@@ -1,5 +1,5 @@
 import { supabase, currentUser, signOut } from './supabase.js';
-import { loadLibrary, createShelf, updateShelf, deleteShelf, createBook, updateBook, deleteBook, resetLibrary, uploadBookCover, removeBookCover, statusLabels } from './data.js';
+import { loadLibrary, createShelf, updateShelf, deleteShelf, createBook, updateBook, deleteBook, resetLibrary, uploadBookCover, removeBookCover, statusLabels, sortBooksByTitle } from './data.js';
 
 const page = document.body.dataset.page;
 const $ = (selector) => document.querySelector(selector);
@@ -103,11 +103,11 @@ function renderSearch() {
     const query = input.value.trim().toLowerCase();
     const selectedStatus = statusFilter?.value || '';
 
-    const books = library.books.filter((book) => {
+    const books = sortBooksByTitle(library.books.filter((book) => {
       const matchesQuery = !query || `${book.title} ${book.author || ''} ${shelfName(book.shelf_id)}`.toLowerCase().includes(query);
       const matchesStatus = !selectedStatus || book.status === selectedStatus;
       return matchesQuery && matchesStatus;
-    });
+    }));
 
     results.innerHTML = books.map((book) => bookCard(book)).join('') || '<p class="muted">Aucun résultat.</p>';
     const count = document.getElementById('result-count');
@@ -239,7 +239,8 @@ function renderShelves() {
   let selectedShelf = 'all';
   const render = () => {
     const shelfId = selectedShelf;
-    const books = shelfId === 'all' ? library.books : library.books.filter((book) => book.shelf_id === shelfId);
+    const filteredBooks = shelfId === 'all' ? library.books : library.books.filter((book) => book.shelf_id === shelfId);
+    const books = sortBooksByTitle(filteredBooks);
     $('#shelf-title').textContent = shelfId === 'all' ? 'Tous les livres' : (library.shelves.find((s) => String(s.id) === String(shelfId))?.name || 'Étagère');
     $('#shelf-subtitle').textContent = shelfId === 'all' ? '' : `${books.length} livre(s)`;
     booksPanel.innerHTML = books.map((book) => bookCard(book)).join('') || '<p class="muted">Aucun livre sur cette étagère.</p>';
