@@ -1,5 +1,5 @@
 import { supabase, currentUser, signOut } from './supabase.js';
-import { loadLibrary, createShelf, updateShelf, deleteShelf } from './data.js';
+import { loadLibrary, createShelf, updateShelf, deleteShelf, sortBooksByTitle } from './data.js';
 
 const $ = (selector) => document.querySelector(selector);
 const escapeHtml = (value = '') => String(value).replace(/[&<>'"]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#039;', '"': '&quot;' }[char]));
@@ -139,7 +139,7 @@ $('#export-books').addEventListener('click', () => {
   try {
     const rows = [
       ['title', 'author', 'shelf_name'],
-      ...library.books.map((book) => {
+      ...sortBooksByTitle(library.books).map((book) => {
         const shelf = library.shelves.find((item) => String(item.id) === String(book.shelf_id));
         return [book.title, book.author, shelf?.name ?? null];
       })
