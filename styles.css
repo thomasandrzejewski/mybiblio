@@ -80,6 +80,10 @@ input:focus, select:focus, textarea:focus { outline: 0; border-color: var(--gree
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 [hidden] { display: none !important; }
 .purchase-page .purchase-form { max-width: 620px; }
+.sheet-section { margin-top: 36px; }
+.sheet-embed { overflow: hidden; min-height: 560px; border: 1px solid var(--line); border-radius: 18px; background: #fff; box-shadow: 0 10px 24px rgba(15,23,42,0.04); }
+.sheet-embed iframe { display: block; width: 100%; height: 70vh; min-height: 560px; border: 0; }
+.sheet-note { margin: 10px 4px 0; font-size: .9rem; }
 .purchase-table-wrap { overflow: auto; }
 .purchase-table { width: 100%; border-collapse: collapse; }
 .purchase-table th, .purchase-table td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }

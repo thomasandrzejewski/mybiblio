@@ -23,50 +23,33 @@
   </header>
 
   <main class="container narrow purchase-page main-content">
-    <a class="back-link" href="index.html">← Retour à la bibliothèque</a>
     <section class="page-intro">
-      <p class="eyebrow">VOTRE LISTE</p>
       <h1>À acheter</h1>
-      <p class="intro">Gardez sous la main les livres que vous aimeriez ajouter à votre bibliothèque.</p>
     </section>
 
-    <form id="purchase-form" class="purchase-form">
-      <div class="field">
-        <label for="purchase-title">Nom du livre</label>
-        <input id="purchase-title" name="title" required maxlength="160" placeholder="Ex. Une chambre à soi">
-      </div>
-      <div class="field">
-        <label for="purchase-author">Auteur</label>
-        <input id="purchase-author" name="author" maxlength="120" placeholder="Ex. Virginia Woolf">
-      </div>
-      <div class="field">
-        <label for="purchase-comment">Commentaire</label>
-        <input id="purchase-comment" name="comment" maxlength="300" placeholder="Pourquoi souhaitez-vous le lire ?">
-      </div>
-      <button class="button-primary" type="submit">Ajouter</button>
-      <p id="purchase-message" class="form-message" role="status" aria-live="polite"></p>
-    </form>
-
-    <section aria-labelledby="purchase-list-title">
+    <section class="sheet-section" aria-labelledby="sheet-title">
       <div class="section-heading">
         <div>
-          <p class="eyebrow">VOS ENVIES DE LECTURE</p>
-          <h2 id="purchase-list-title">Livres à acheter</h2>
+          <p class="eyebrow">CONSULTATION</p>
+          <h2 id="sheet-title"><a class="small-link" href="https://docs.google.com/spreadsheets/d/e/2PACX-1vSJbaQpex7toNBnMEDWZl5oMQmpOji9aoSU7TJXx1bzRVgUhjglM_ymvFIBYXmx0tiAl3qF4GCBN9YK/pubhtml?gid=1823812631&amp;single=true" target="_blank" rel="noopener noreferrer">Ouvrir l’onglet Google Sheets ↗</a></h2>
         </div>
-        <span id="purchase-count" class="count-pill">0</span>
       </div>
-      <div class="purchase-table-wrap">
-        <table class="purchase-table">
-          <thead>
-            <tr>
-              <th>Titre</th>
-              <th>Auteur</th>
-              <th>Commentaire</th>
-              <th aria-label="Actions"></th>
-            </tr>
-          </thead>
-          <tbody id="purchase-list"></tbody>
-        </table>
+      <div class="sheet-embed">
+        <iframe
+          title="Onglet Livre du Google Sheets, en lecture seule"
+          src="https://docs.google.com/spreadsheets/d/e/2PACX-1vSJbaQpex7toNBnMEDWZl5oMQmpOji9aoSU7TJXx1bzRVgUhjglM_ymvFIBYXmx0tiAl3qF4GCBN9YK/pubhtml?gid=1823812631&amp;single=true"
+          loading="lazy">
+        </iframe>
+      </div>
+      <p class="muted sheet-note">Cette vue est publiée en lecture seule. Si elle ne s’affiche pas, ouvrez-la directement avec le lien ci-dessus.</p>
+    </section>
+
+    <section class="sheet-section" aria-labelledby="sheet-edit-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">MODIFICATION</p>
+          <h2 id="sheet-edit-title"><a class="small-link" href="https://docs.google.com/spreadsheets/d/1GC8mgS2b3b-7ENgT-N3to8zFzkSIKiW9-Z7yxE4Pwok/edit?gid=1823812631#gid=1823812631" target="_blank" rel="noopener noreferrer">Modifier l’onglet « Livre » dans Google Sheets ↗</a></h2>
+        </div>
       </div>
     </section>
   </main>
