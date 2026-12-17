@@ -1,5 +1,6 @@
 import { supabase, currentUser, signOut } from './supabase.js';
 import { loadLibrary, deleteBook, statusLabels } from './data.js';
+import { isAdmin, setRoleInterface } from './permissions.js';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => document.querySelectorAll(selector);
@@ -7,9 +8,12 @@ const escapeHtml = (value = '') => String(value).replace(/[&<>'"]/g, (char) => (
 
 let library;
 let currentBook;
+let admin = false;
+let authenticatedUser;
 
 function renderNav() {
   $$('[data-nav]').forEach((link) => link.classList.toggle('active', link.dataset.nav === 'book-detail'));
+  setRoleInterface(authenticatedUser);
   const nav = document.querySelector('nav');
   if (nav && !nav.querySelector('[data-logout]')) {
     const button = document.createElement('button');
@@ -63,6 +67,9 @@ function renderBookDetail(book) {
 
   const editBtn = $('#edit-book-btn');
   const deleteBtn = $('#delete-book-btn');
+
+  const actions = document.querySelector('.book-detail-actions');
+  if (actions) actions.hidden = !admin;
 
   if (editBtn) {
     editBtn.onclick = () => {
@@ -125,6 +132,8 @@ async function init() {
   try {
     const user = await currentUser();
     if (!user) throw new Error('not-authenticated');
+    authenticatedUser = user;
+    admin = isAdmin(user);
 
     library = await loadLibrary(supabase, user);
 

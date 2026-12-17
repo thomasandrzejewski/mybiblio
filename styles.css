@@ -23,6 +23,7 @@ button { cursor: pointer; }
 .header-inner nav { display: flex; align-items: center; flex-wrap: wrap; gap: 18px; }
 .header-inner nav a { color: var(--muted); font-size: 14px; }
 .header-inner nav a.active { color: var(--ink); font-weight: 600; }
+.user-role { color: var(--muted); font-size: 12px; font-weight: 700; }
 .main-content { padding: 42px 0 64px; }
 .hero { padding: 30px 0 18px; }
 .eyebrow { margin: 0 0 12px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }

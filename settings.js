@@ -1,5 +1,6 @@
 import { supabase, currentUser, signOut } from './supabase.js';
 import { loadLibrary, createShelf, updateShelf, deleteShelf, sortBooksByTitle } from './data.js';
+import { requireAdmin, setRoleInterface } from './permissions.js';
 
 const $ = (selector) => document.querySelector(selector);
 const escapeHtml = (value = '') => String(value).replace(/[&<>'"]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#039;', '"': '&quot;' }[char]));
@@ -165,9 +166,12 @@ $('#export-books').addEventListener('click', () => {
 try {
   const user = await currentUser();
   if (!user) throw new Error('not-authenticated');
-  library = await loadLibrary(supabase, user);
-  renderNav();
-  renderShelves();
+  if (requireAdmin(user)) {
+    library = await loadLibrary(supabase, user);
+    setRoleInterface(user);
+    renderNav();
+    renderShelves();
+  }
 } catch (error) {
   console.error(error);
   window.location.replace('auth.html');

@@ -1,10 +1,13 @@
 import { supabase, currentUser, signOut } from './supabase.js';
 import { loadLibrary, createShelf, updateShelf, deleteShelf, createBook, updateBook, deleteBook, resetLibrary, uploadBookCover, removeBookCover, statusLabels, sortBooksByTitle } from './data.js';
+import { isAdmin, requireAdmin, setRoleInterface } from './permissions.js';
 
 const page = document.body.dataset.page;
 const $ = (selector) => document.querySelector(selector);
 const escapeHtml = (value = '') => String(value).replace(/[&<>'"]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#039;', '"': '&quot;' }[char]));
 let library;
+let admin = false;
+let authenticatedUser;
 const shelfName = (id) => library?.shelves?.find((shelf) => shelf.id === id)?.name || 'Sans étagère';
 const persistError = (error) => { console.error(error); alert(`Erreur de synchronisation : ${error.message}`); };
 
@@ -30,7 +33,7 @@ function bookCard(book) {
       </div>
       </a>
 
-      <div class="book-actions" aria-hidden="false">
+      ${admin ? `<div class="book-actions" aria-hidden="false">
         <button class="action-button edit" type="button" data-edit-book data-book-id="${escapeHtml(book.id)}" aria-label="Modifier ${escapeHtml(book.title)}">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
             <title>Modifier</title>
@@ -45,12 +48,13 @@ function bookCard(book) {
             <path d="M6 6 L18 18 M6 18 L18 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
           </svg>
         </button>
-      </div>
+      </div>` : ''}
     </article>
   `;
 }
 
 function bindBookActions(container, onDelete) {
+  if (!admin) return;
   container.addEventListener('click', async (event) => {
     const button = event.target.closest('[data-edit-book], [data-delete-book]');
     if (!button || !container.contains(button)) return;
@@ -79,6 +83,7 @@ function bindBookActions(container, onDelete) {
 
 function renderNav() {
   document.querySelectorAll('[data-nav]').forEach((link) => link.classList.toggle('active', link.dataset.nav === page));
+  setRoleInterface(authenticatedUser);
   const nav = document.querySelector('nav');
   if (nav && !nav.querySelector('[data-logout]')) {
     const button = document.createElement('button');
@@ -334,12 +339,16 @@ function renderSettings() {
 try {
   const user = await currentUser();
   if (!user) throw new Error('not-authenticated');
-  library = await loadLibrary(supabase, user);
-  renderNav();
-  if (page === 'search') renderSearch();
-  if (page === 'add') renderAdd();
-  if (page === 'shelves') renderShelves();
-  if (page === 'settings') renderSettings();
+  authenticatedUser = user;
+  admin = isAdmin(user);
+  if ((page !== 'add' && page !== 'settings') || requireAdmin(user)) {
+    library = await loadLibrary(supabase, user);
+    renderNav();
+    if (page === 'search') renderSearch();
+    if (page === 'add') renderAdd();
+    if (page === 'shelves') renderShelves();
+    if (page === 'settings') renderSettings();
+  }
 } catch (error) {
   console.error(error);
   window.location.replace('auth.html');

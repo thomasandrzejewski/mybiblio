@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>MyBiblio — Mes étagères</title>
-  <link rel="stylesheet" href="styles.css?v=8e2156c">
+  <link rel="stylesheet" href="styles.css?v=admin-readonly-roles">
 </head>
 <body data-page="shelves">
   <header class="site-header">
@@ -14,10 +14,10 @@
       </a>
       <nav aria-label="Navigation principale">
         <a href="index.html" data-nav="search">Rechercher</a>
-        <a href="add.html" data-nav="add">Ajouter un livre</a>
+        <a href="add.html" data-nav="add" data-admin-only hidden>Ajouter un livre</a>
         <a href="shelves.html" data-nav="shelves">Mes étagères</a>
         <a href="acheter.html" data-nav="buy">À acheter</a>
-        <a href="settings.html" data-nav="settings">Paramètres</a>
+        <a href="settings.html" data-nav="settings" data-admin-only hidden>Paramètres</a>
       </nav>
     </div>
   </header>
@@ -48,6 +48,6 @@
       <p>&copy; 2025 MyBiblio. Tous droits réservés.</p>
     </div>
   </footer>
-  <script type="module" src="app.js?v=0e128ec"></script>
+  <script type="module" src="app.js?v=admin-readonly-roles"></script>
 </body>
 </html>
